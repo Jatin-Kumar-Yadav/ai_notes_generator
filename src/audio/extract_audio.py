@@ -1,4 +1,5 @@
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -8,8 +9,9 @@ import imageio_ffmpeg
 # Project directories
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-VIDEO_DIR = PROJECT_ROOT / "data" / "videos"
-OUTPUT_DIR = PROJECT_ROOT / "outputs" / "audio"
+WORKSPACE = Path(os.environ.get("LECTURE_WORKSPACE", PROJECT_ROOT))
+VIDEO_DIR = WORKSPACE / "data" / "videos"
+OUTPUT_DIR = WORKSPACE / "outputs" / "audio"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -36,10 +38,10 @@ def extract_audio(video_path):
 
 
 def main():
-    videos = []
-
-    for extension in ("*.mp4", "*.mkv", "*.avi", "*.mov"):
-        videos.extend(VIDEO_DIR.glob(extension))
+    videos = [
+        path for path in VIDEO_DIR.glob("*")
+        if path.is_file() and path.suffix.lower() in {".mp4", ".mkv", ".avi", ".mov"}
+    ]
 
     if not videos:
         print(f"No videos found in: {VIDEO_DIR}")

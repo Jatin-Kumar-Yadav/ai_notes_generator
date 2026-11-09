@@ -21,9 +21,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-TRANSCRIPT_DIR = PROJECT_ROOT / "outputs/transcripts"
-FUSION_DIR = PROJECT_ROOT / "outputs/fusion"
-OUTPUT_DIR = PROJECT_ROOT / "outputs/generated_notes"
+WORKSPACE = Path(os.environ.get("LECTURE_WORKSPACE", PROJECT_ROOT))
+TRANSCRIPT_DIR = WORKSPACE / "outputs/transcripts"
+FUSION_DIR = WORKSPACE / "outputs/fusion"
+OUTPUT_DIR = WORKSPACE / "outputs/generated_notes"
 
 MODEL_NAME = os.getenv(
     "GEMINI_MODEL",
@@ -31,7 +32,7 @@ MODEL_NAME = os.getenv(
 )
 
 # Start with one video. Set to None for all videos.
-VIDEO_FILTER = "Vid-Lec-1"
+VIDEO_FILTER = None if "LECTURE_WORKSPACE" in os.environ else "Vid-Lec-1"
 
 MAX_IMAGES = 20
 MAX_OCR_PER_FRAME = 30
@@ -168,6 +169,8 @@ IMPORTANT SOURCE RULES:
 OUTPUT FORMAT:
 
 Write detailed, student-friendly Markdown notes.
+Write inline math as $...$. For display math, place the opening and closing
+$$ on their own lines, with the equation between them.
 
 Include:
 
@@ -189,7 +192,8 @@ For each example:
 - Explain the required result.
 - Show the solution step by step.
 - Include units and the final answer.
-- Mention timestamps where helpful.
+- Add source ranges to worked-example headings in seconds, like
+  [16.00s - 53.00s]. Use the supplied timestamps.
 
 ## 5. Important Explanations
 Include useful reasoning provided by the lecturer.
@@ -220,14 +224,19 @@ COMPLETE LECTURE TRANSCRIPT:
         types.Part.from_text(text=prompt)
     ]
 
-    selected_records = records[:MAX_IMAGES]
+    selected_records = records
+    if len(records) > MAX_IMAGES:
+        selected_records = [
+            records[index * (len(records) - 1) // (MAX_IMAGES - 1)]
+            for index in range(MAX_IMAGES)
+        ]
 
     for record in selected_records:
 
         timestamp = float(record["timestamp"])
 
         keyframe_path = (
-            PROJECT_ROOT / record["keyframe"]
+            WORKSPACE / record["keyframe"]
         )
 
         ocr_data = prepare_ocr(record)
@@ -352,7 +361,7 @@ def generate_notes(client, video_name):
                     f"Failed to generate notes for "
                     f"{video_name}"
                 )
-                return
+                raise RuntimeError(f"Notes generation failed for {video_name}") from error
 
             wait_seconds = 2 ** attempt
 

@@ -1,7 +1,13 @@
 
 import json
+import os
 import re
 from pathlib import Path
+
+if __package__:
+    from .markdown import normalize_display_math
+else:
+    from markdown import normalize_display_math
 
 
 # ============================================================
@@ -10,9 +16,10 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-GENERATED_DIR = PROJECT_ROOT / "outputs/generated_notes"
-FUSION_DIR = PROJECT_ROOT / "outputs/fusion"
-FINAL_DIR = PROJECT_ROOT / "outputs/final_notes"
+WORKSPACE = Path(os.environ.get("LECTURE_WORKSPACE", PROJECT_ROOT))
+GENERATED_DIR = WORKSPACE / "outputs/generated_notes"
+FUSION_DIR = WORKSPACE / "outputs/fusion"
+FINAL_DIR = WORKSPACE / "outputs/final_notes"
 
 FINAL_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -58,7 +65,7 @@ def load_keyframes(video_name):
 
     for record in records:
 
-        image_path = PROJECT_ROOT / record["keyframe"]
+        image_path = WORKSPACE / record["keyframe"]
 
         if image_path.exists():
 
@@ -78,20 +85,22 @@ def load_keyframes(video_name):
 # ============================================================
 
 def extract_timestamp_range(line):
-
+    timestamp = r"(?:\d+(?:\.\d+)?s|\d+:[0-5]\d(?:\.\d+)?)"
     match = re.search(
-        r"\[(\d+(?:\.\d+)?)s\s*[-–]\s*(\d+(?:\.\d+)?)s\]",
+        rf"\[({timestamp})\s*[-–]\s*({timestamp})\]",
         line
     )
+    if not match:
+        return None
 
-    if match:
+    def seconds(value):
+        if value.endswith("s"):
+            return float(value[:-1])
+        minutes, remainder = value.split(":")
+        return int(minutes) * 60 + float(remainder)
 
-        return (
-            float(match.group(1)),
-            float(match.group(2))
-        )
-
-    return None
+    start, end = map(seconds, match.groups())
+    return (start, end) if start <= end else None
 
 
 # ============================================================
@@ -227,7 +236,7 @@ def format_video(markdown_path):
 
         used_timestamps.add(timestamp)
 
-    final_text = "\n".join(output_lines).strip() + "\n"
+    final_text = normalize_display_math("\n".join(output_lines).strip() + "\n")
 
     output_path = FINAL_DIR / f"{video_name}.md"
 

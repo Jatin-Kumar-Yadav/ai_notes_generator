@@ -1,5 +1,6 @@
 
 import csv
+import os
 import re
 from pathlib import Path
 
@@ -23,8 +24,9 @@ from unimernet.tasks import *
 
 CONFIG_PATH = Path("configs/val/unimernet_tiny_local.yaml")
 
-INPUT_DIR = Path("../outputs/math_regions")
-OUTPUT_DIR = Path("../outputs/math_ocr")
+WORKSPACE = Path(os.environ.get("LECTURE_WORKSPACE", ".."))
+INPUT_DIR = WORKSPACE / "outputs" / "math_regions"
+OUTPUT_DIR = WORKSPACE / "outputs" / "math_ocr"
 
 # Process every detected math crop.
 FRAME_FILTER = None

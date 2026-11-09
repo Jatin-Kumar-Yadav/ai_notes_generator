@@ -8,6 +8,7 @@ import cv2
 from PIL import Image, ImageOps
 from torchvision.transforms.functional import resize
 import random
+import os
 
 
 class FormulaImageBaseProcessor(BaseProcessor):
@@ -255,7 +256,8 @@ class FormulaImageEvalProcessor(FormulaImageBaseProcessor):
 
     def __call__(self, item):
         image = self.prepare_input(item)
-        Image.fromarray(image).save("processor_input_debug.png")
+        if "LECTURE_WORKSPACE" not in os.environ:
+            Image.fromarray(image).save("processor_input_debug.png")
         return self.transform(image=image)['image'][:1]
 
     @classmethod

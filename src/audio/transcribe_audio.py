@@ -1,13 +1,15 @@
 
 import json
+import os
 from pathlib import Path
 from faster_whisper import WhisperModel
 import soundfile as sf
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-INPUT_DIR = PROJECT_ROOT / "outputs" / "audio"
-OUTPUT_DIR = PROJECT_ROOT / "outputs" / "transcripts"
+WORKSPACE = Path(os.environ.get("LECTURE_WORKSPACE", PROJECT_ROOT))
+INPUT_DIR = WORKSPACE / "outputs" / "audio"
+OUTPUT_DIR = WORKSPACE / "outputs" / "transcripts"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 

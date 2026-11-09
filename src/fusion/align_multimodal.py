@@ -161,9 +161,11 @@ def process_video(video_folder):
     segments = load_transcript(video_name)
     ocr_data = load_ocr(video_name)
 
-    if segments is None or ocr_data is None:
-        print("Skipping due to missing input.")
+    if segments is None:
+        print("Skipping due to missing transcript.")
         return
+
+    ocr_data = ocr_data or {}
 
     keyframes = sorted(
         video_folder.glob("*.jpg"),
