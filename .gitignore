@@ -1,0 +1,232 @@
+
+# ============================================================
+# AI NOTES GENERATOR - GITIGNORE
+# ============================================================
+
+**/.git_backup/
+
+# ============================================================
+# 1. ENVIRONMENT VARIABLES AND SECRETS
+# ============================================================
+
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+secrets.json
+credentials.json
+service-account*.json
+
+
+# ============================================================
+# 2. PYTHON VIRTUAL ENVIRONMENTS
+# ============================================================
+
+.venv/
+.venv_unimernet/
+venv/
+env/
+ENV/
+virtualenv/
+
+
+# ============================================================
+# 3. PYTHON CACHE AND COMPILED FILES
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+
+*.egg-info/
+.eggs/
+*.egg
+*.whl
+
+build/
+dist/
+site/
+
+
+# ============================================================
+# 4. JUPYTER NOTEBOOK CACHE
+# ============================================================
+
+.ipynb_checkpoints/
+.profile_default/
+
+
+# ============================================================
+# 5. IDE AND EDITOR FILES
+# ============================================================
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+.idea/
+*.iml
+*.sublime-workspace
+*.code-workspace
+
+*.swp
+*.swo
+*~
+
+
+# ============================================================
+# 6. OPERATING SYSTEM FILES
+# ============================================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+
+# ============================================================
+# 7. INPUT VIDEO AND AUDIO DATASETS
+# ============================================================
+
+data/videos/
+data/audio/
+data/datasets/
+
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.flac
+
+
+# ============================================================
+# 8. GENERATED PIPELINE OUTPUTS
+# ============================================================
+
+outputs/
+
+# Preserve optional folder documentation
+!outputs/.gitkeep
+
+
+# ============================================================
+# 9. ML MODEL WEIGHTS AND CHECKPOINTS
+# ============================================================
+
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.hdf5
+*.bin
+*.gguf
+*.ggml
+*.tflite
+
+checkpoints/
+model_checkpoints/
+pretrained_models/
+downloaded_models/
+weights/
+
+# Hugging Face downloads
+.cache/
+huggingface_cache/
+transformers_cache/
+
+
+# ============================================================
+# 10. UNIMERNET MODEL DOWNLOADS
+# ============================================================
+
+UniMERNet/checkpoints/
+UniMERNet/outputs/
+UniMERNet/results/
+UniMERNet/logs/
+UniMERNet/.cache/
+
+# Keep UniMERNet Python scripts and configuration files
+
+
+# ============================================================
+# 11. TRAINING AND EXPERIMENT LOGS
+# ============================================================
+
+runs/
+wandb/
+mlruns/
+lightning_logs/
+tensorboard/
+
+*.log
+logs/
+tmp/
+temp/
+
+
+# ============================================================
+# 12. TEST COVERAGE AND REPORTS
+# ============================================================
+
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+junit.xml
+test-results/
+
+
+# ============================================================
+# 13. LOCAL DATABASES AND TEMPORARY FILES
+# ============================================================
+
+*.db
+*.sqlite
+*.sqlite3
+
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+
+# ============================================================
+# 14. GENERATED DOCUMENTS
+# ============================================================
+
+# Generated notes and exports are inside outputs/
+# and are already ignored.
+
+# Keep README.md and other project documentation.
+
+
+# ============================================================
+# 15. PACKAGE MANAGER CACHE
+# ============================================================
+
+pip-wheel-metadata/
+pip-log.txt
+pip-delete-this-directory.txt
+
+
+# ============================================================
+# END OF FILE
+# ============================================================
