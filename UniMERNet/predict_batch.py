@@ -225,6 +225,12 @@ def process_video(
 
     new_predictions = 0
     failed_predictions = 0
+    progress = None
+    if os.getenv("LECTURE_WORKSPACE"):
+        from src.pipeline.progress import frame_progress
+
+        progress = frame_progress("Equation crops checked", len(images), device=device.type)
+        progress(0)
 
     for index, image_path in enumerate(images, start=1):
 
@@ -234,6 +240,8 @@ def process_video(
         ]
 
         if not pending_variants:
+            if progress:
+                progress(index)
             continue
 
         print(
@@ -248,6 +256,8 @@ def process_video(
         except Exception as error:
             print(f"Could not open image: {error}")
             failed_predictions += len(pending_variants)
+            if progress:
+                progress(index)
             continue
 
         timestamp = extract_timestamp(image_path.name)
@@ -305,6 +315,8 @@ def process_video(
 
                 if device.type == "cuda":
                     torch.cuda.empty_cache()
+        if progress:
+            progress(index)
 
     save_results(output_csv, results)
 

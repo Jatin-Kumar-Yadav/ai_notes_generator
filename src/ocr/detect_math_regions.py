@@ -1,5 +1,6 @@
 
 import cv2
+import os
 import numpy as np
 from pathlib import Path
 
@@ -500,8 +501,16 @@ def main():
         print(f"Keyframes found: {len(frames)}")
         print("------------------------------")
 
-        for frame in frames:
+        progress = None
+        if os.getenv("LECTURE_WORKSPACE"):
+            from src.pipeline.progress import frame_progress
+
+            progress = frame_progress("Keyframes checked for equations", len(frames))
+            progress(0)
+        for index, frame in enumerate(frames, 1):
             process_frame(frame, video_name)
+            if progress:
+                progress(index)
 
         total_frames += len(frames)
 

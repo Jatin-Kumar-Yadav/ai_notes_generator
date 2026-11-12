@@ -4,17 +4,32 @@ Generate study notes from a local lecture video by pairing timestamped speech wi
 
 ## Open the local web app
 
-Complete steps 1–3 below, then build the browser interface with Node.js:
+On Windows, double-click **Launch NoteSense.cmd** in the project folder. Install Python 3.13 and Node.js first on a new PC. The first launch needs internet access to install the project packages and build the frontend. It offers to save a Gemini API key for generation features. Keep the launcher window open while using the site and press **Ctrl+C** to stop the server.
+
+To move NoteSense to another Windows PC, copy the project source with its launcher and dependency files. Let the launcher rebuild `.venv`, `frontend/node_modules`, and `frontend/dist` locally. Set a Gemini key on the new machine and keep `.env` private. To move your saved library as well, copy `outputs/jobs`, which includes the lecture files and SQLite database. Full equation OCR requires the optional UniMERNet setup below. Audio lessons use the Windows speech engine.
+
+For a manual launch:
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [Lecture Notes](http://127.0.0.1:8000), choose a lecture, and click **Generate notes**. Keep the local server running. The page shows the current processing stage and opens the notes when they're ready. Bookmark the lecture URL to reopen it later.
+Open [NoteSense](http://127.0.0.1:8000) for the landing page or go straight to the [local workspace](http://127.0.0.1:8000/?workspace=home). Choose **New Notes** to submit a lecture. Keep the local server running while it processes. Bookmark a lecture URL to reopen it later.
 
-The browser renders the math and screenshots. The Markdown download contains the note text and relative screenshot links. The matching images are in the run folder.
+Choose **YouTube video URL** for authorized video and audio processing with [yt-dlp](https://github.com/yt-dlp/yt-dlp) and the bundled FFmpeg. If you have an authorized transcript instead, choose **YouTube URL with transcript** and paste it. The app keeps the source link and notes and removes downloaded media after processing.
+
+The browser renders math and screenshots. Choose **Print / Save PDF** to export that reading view through the browser's print dialog. **Download ZIP** packages the Markdown with its referenced screenshots. Extract the archive before opening the Markdown. **Download Markdown** saves only the editable source.
+
+**My Notes** shows your subject folders and saved notes. Choose a subject in **New Notes**, drag a saved note onto a folder, or use **Move to subject** in the viewer. While a lecture processes, the progress display shows the current stage, available frame counts, and an estimated time when prior runs provide enough timing data.
+
+**Practice quiz** in the viewer asks for a question count. **Study tools** includes quizzes across lectures with subject, note, and generation date filters. **Study Chat** can answer from all saved notes or from the notes you attach with **+**. **Revision plan** builds a saved checklist from selected notes. Try the example prompts in [tests/study_chat_prompts.txt](tests/study_chat_prompts.txt).
+
+In completed notes, **Processing inspector** shows the selected keyframes alongside the nearby transcript and raw equation OCR predictions.
+
+Open **Audio lesson** in completed notes to create a spoken recap. Gemini writes the script from the saved notes, and the Windows speech engine produces the WAV locally. You can replay or download saved audio without regenerating it.
 
 ## Run a lecture on Windows
 

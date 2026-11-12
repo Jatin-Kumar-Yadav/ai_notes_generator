@@ -5,7 +5,7 @@ import time
 import re
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from google import genai
 from google.genai import types
 
@@ -58,6 +58,10 @@ def load_json(path):
 def load_transcript(video_name):
 
     path = TRANSCRIPT_DIR / f"{video_name}.json"
+    if not path.exists():
+        supplied = TRANSCRIPT_DIR / f"{video_name}.txt"
+        if supplied.is_file():
+            return supplied.read_text(encoding="utf-8")
 
     if not path.exists():
         raise FileNotFoundError(path)
@@ -220,6 +224,12 @@ COMPLETE LECTURE TRANSCRIPT:
 {transcript}
 """
 
+    if not records:
+        prompt += (
+            "\nOnly transcript evidence was supplied. Do not imply the video was seen. "
+            "Only include timestamps explicitly present in the transcript."
+        )
+
     contents = [
         types.Part.from_text(text=prompt)
     ]
@@ -378,7 +388,8 @@ def generate_notes(client, video_name):
 
 def main():
 
-    api_key = os.getenv("GEMINI_API_KEY")
+    settings = dotenv_values(PROJECT_ROOT / ".env", interpolate=False)
+    api_key = settings.get("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY")
 
     if not api_key:
         raise RuntimeError(

@@ -1,0 +1,19 @@
+Study Chat example prompts
+
+Use + to attach notes from one or more subjects. Clear the attachments to
+search all saved notes. Check the lecture links beneath an answer.
+
+1. Find all the formulas used or taught in the attached lecture. Explain
+   what each variable means and cite the section where the formula appears.
+2. Generate 10 quiz questions from the attached notes. Put the answer key
+   after the questions and cite the source section for each answer.
+3. From my notes titled Evaluating Piecewise Functions, explain how to
+   choose the correct expression when x equals a boundary value.
+4. Compare substitution and elimination using one worked example from
+   each of the selected lectures.
+5. List the steps for calculating volumetric flow rate. Include the units
+   and mention anything the notes leave unclear.
+6. Summarize the main concepts in the selected lecture date range and
+   suggest what to review first.
+7. Find the notes that explain rate of change and derivatives. Show how
+   the concepts connect using a cited example.

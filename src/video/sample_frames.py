@@ -1,5 +1,6 @@
 
 import cv2
+import os
 from pathlib import Path
 
 # ==========================================
@@ -46,6 +47,17 @@ def sample_video(video_path):
     frame_interval = max(
         1, round(fps * SAMPLE_INTERVAL)
     )
+    progress = None
+    if os.getenv("LECTURE_WORKSPACE"):
+        from src.pipeline.progress import frame_progress
+
+        progress = frame_progress(
+            "Sampled frames", (total_frames + frame_interval - 1) // frame_interval,
+            video_seconds=round(duration, 2),
+            width=int(video.get(cv2.CAP_PROP_FRAME_WIDTH)),
+            height=int(video.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+        )
+        progress(0)
 
     print(f"\nProcessing: {video_path.name}")
     print(f"FPS: {fps}")
@@ -76,6 +88,8 @@ def sample_video(video_path):
 
             if cv2.imwrite(str(output_path), frame):
                 saved_frames += 1
+                if progress:
+                    progress(saved_frames)
 
         frame_number += 1
 

@@ -33,6 +33,7 @@ h1, .notes h2, .notes h3 { font-family: Georgia, serif; }
 .subtitle { color: var(--muted); max-width: 470px; line-height: 1.65; margin-bottom: 34px; overflow-wrap: anywhere; }
 .panel { padding: 22px; background: #fffefa; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 30px #333b2610; }
 .upload { display: grid; gap: 16px; }
+.upload input[type="url"], .upload textarea { display: block; width: 100%; margin-top: 6px; padding: 8px; font: inherit; }
 .picker { position: relative; display: grid; gap: 8px; justify-items: center; text-align: center; padding: 30px 14px; border: 1px dashed #a4b4a6; border-radius: 12px; background: #f5f8f2; cursor: pointer; overflow-wrap: anywhere; }
 .picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .picker:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -59,4 +60,68 @@ h1, .notes h2, .notes h3 { font-family: Georgia, serif; }
 .notes hr { border: 0; border-top: 1px solid var(--line); }
 .notes img { max-width: 100%; height: auto; border-radius: 9px; }
 .notes pre, .notes .katex-display { overflow-x: auto; }
+.library { margin-top: 36px; }
+.library ul { padding: 0; list-style: none; }
+.library li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.library a, .inspector code { overflow-wrap: anywhere; }
+.library li span, .library time, .inspector li span { color: var(--muted); font-size: .85rem; }
+.inspector { margin-bottom: 16px; }
+.inspector h2 { margin-top: 0; }
+.inspector select { display: block; margin: 8px 0 16px; padding: 8px; font: inherit; }
+.inspector img { display: block; width: 100%; border-radius: 9px; }
+.inspector li { margin-bottom: 6px; }
+.sampled-frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.sampled-frames img { aspect-ratio: 16 / 9; object-fit: contain; background: #202b24; }
+.sampled-frames span { display: block; padding-top: 4px; color: var(--green); }
+.crop-evidence details { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.crop-evidence img { width: auto; max-width: 100%; margin: 8px 0; }
+.processing-details { margin-top: 12px; }
+.processing-timeline li { margin-bottom: 12px; }
+.processing-timeline li div { color: var(--muted); }
+.processing-timeline li p { margin: 4px 0; }
+.library-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.library-controls input, .library-controls select { max-width: 100%; padding: 7px; font: inherit; }
+.search-excerpt { margin: 6px 0; color: var(--muted); overflow-wrap: anywhere; }
+.library li { flex-wrap: wrap; }
+.notes video { display: block; width: 100%; max-height: 440px; margin-bottom: 24px; background: #202b24; }
+.lecture-player { min-width: 0; margin-bottom: 20px; }
+.lecture-player video { margin-bottom: 12px; }
+.note-content { min-width: 0; }
+.active-lecture-section { background: #e2eddf; border-radius: 5px; }
+@media screen and (min-width: 900px) {
+  .layout.reading:has(.with-player) { max-width: 1480px; }
+  .notes.with-player { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; }
+  .lecture-player { position: sticky; top: 18px; align-self: start; }
+}
+.timestamp { display: inline-block; margin-left: .6em; color: var(--green); font: inherit; font-size: .75rem; cursor: pointer; }
+.screenshot-jump { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.inspector .katex-display { overflow-x: auto; }
+.study-chat { margin-top: 24px; overflow-wrap: anywhere; }
+.study-chat textarea { display: block; width: 100%; margin-top: 6px; padding: 8px; font: inherit; }
+.study-chat article { margin-top: 22px; border-top: 1px solid var(--line); }
+.study-chat .katex-display { overflow-x: auto; }
+.quiz-question { margin: 16px 0; border: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.quiz-choice { display: flex; align-items: baseline; gap: 8px; }
+.quiz-choice p { margin: 5px 0; }
+.audio-lesson audio { display: block; width: 100%; }
+.note-editor textarea { display: block; width: 100%; margin-top: 8px; padding: 10px; font: inherit; font-family: monospace; }
+.dashboard { margin: 16px 0 24px; }
+.dashboard h2 { margin-top: 0; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.dashboard-stats div { background: #f5f8f2; padding: 12px; border-radius: 8px; }
+.dashboard-stats dt { color: var(--muted); font-size: .85rem; }
+.dashboard-stats dd { margin: 4px 0 0; font-size: 1.35rem; font-weight: 700; }
+
+@media print {
+  @page { margin: 16mm; }
+  body { background: white; color: black; }
+  .top, .reading > :not(.notes), .lecture-player, .timestamp { display: none !important; }
+  .layout.reading, .notes { max-width: none; margin: 0; padding: 0; border: 0; background: white; }
+  .notes h1, .notes h2, .notes h3, .notes h4 { break-after: avoid-page; }
+  .notes img, .notes .katex-display, .notes pre { break-inside: avoid-page; }
+  .notes img { max-height: 165mm; object-fit: contain; }
+  .notes .katex-display, .notes pre { overflow: visible; }
+  .notes pre { white-space: pre-wrap; }
+  .screenshot-jump { display: block; max-width: 100%; }
+}
 @media (max-width: 380px) { .local { display: none; } }

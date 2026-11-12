@@ -1,5 +1,6 @@
 
 import cv2
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -55,11 +56,19 @@ def detect_keyframes(video_folder):
     # Calculate ink/content ratio
     # ======================================
 
-    for frame_path in frame_files:
+    progress = None
+    if os.getenv("LECTURE_WORKSPACE"):
+        from src.pipeline.progress import frame_progress
+
+        progress = frame_progress("Sampled frames checked for changes", len(frame_files))
+        progress(0)
+    for index, frame_path in enumerate(frame_files, 1):
 
         frame = cv2.imread(str(frame_path))
 
         if frame is None:
+            if progress:
+                progress(index)
             continue
 
         height, width = frame.shape[:2]
@@ -78,6 +87,8 @@ def detect_keyframes(video_folder):
 
         ink_mask = gray > BRIGHTNESS_THRESHOLD
         ink_ratio = np.mean(ink_mask) * 100
+        if progress:
+            progress(index)
 
         timestamp = float(
             frame_path.stem.split("_")[-1].replace("s", "")

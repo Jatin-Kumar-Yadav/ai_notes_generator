@@ -12,6 +12,7 @@
 .env
 .env.*
 !.env.example
+/.gemini-settings-*/
 
 *.pem
 *.key
@@ -117,10 +118,11 @@ data/datasets/
 # 8. GENERATED PIPELINE OUTPUTS
 # ============================================================
 
-outputs/
+# Lecture uploads, notes, audio, exports, launcher state, and browser test artifacts
+/outputs/*
 
 # Preserve optional folder documentation
-!outputs/.gitkeep
+!/outputs/.gitkeep
 
 
 # ============================================================
@@ -191,6 +193,9 @@ coverage.xml
 nosetests.xml
 junit.xml
 test-results/
+playwright-report/
+playwright/.cache/
+/frontend/coverage/
 
 
 # ============================================================
@@ -200,6 +205,15 @@ test-results/
 *.db
 *.sqlite
 *.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 
 *.tmp
 *.temp
@@ -219,13 +233,15 @@ test-results/
 
 
 # ============================================================
-# 15. PACKAGE MANAGER CACHE
+# 15. PACKAGE MANAGER AND FRONTEND CACHE
 # ============================================================
 
 pip-wheel-metadata/
 pip-log.txt
 pip-delete-this-directory.txt
 node_modules/
+.vite/
+npm-debug.log*
 
 
 # ============================================================

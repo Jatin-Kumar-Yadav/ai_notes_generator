@@ -13,10 +13,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 UNIMERNET_DIR = PROJECT_ROOT / "UniMERNet"
 JOBS_DIR = PROJECT_ROOT / "outputs" / "jobs"
 VIDEO_EXTENSIONS = {".mp4", ".mkv", ".avi", ".mov"}
-DEFAULT_OCR_PYTHON = PROJECT_ROOT / ".venv_unimernet" / "Scripts" / "python.exe"
+DEFAULT_OCR_PYTHON = PROJECT_ROOT / ".venv_unimernet" / (
+    "Scripts/python.exe" if os.name == "nt" else "bin/python"
+)
 
 
-def run_pipeline(video, ocr_python=DEFAULT_OCR_PYTHON, *, workspace=None, on_stage=None):
+def run_pipeline(video, ocr_python=DEFAULT_OCR_PYTHON, *, workspace=None, on_stage=None, on_warning=None):
     video = Path(video).resolve()
     if not video.is_file() or video.suffix.lower() not in VIDEO_EXTENSIONS:
         raise ValueError("Choose an existing MP4, MKV, AVI, or MOV video.")
@@ -27,9 +29,17 @@ def run_pipeline(video, ocr_python=DEFAULT_OCR_PYTHON, *, workspace=None, on_sta
     staged_video = input_dir / f"lecture{video.suffix.lower()}"
     if video != staged_video:
         input_dir.mkdir(parents=True)
-        shutil.copyfile(video, staged_video)
+        partial = staged_video.with_suffix(".part")
+        try:
+            shutil.copyfile(video, partial)
+            partial.replace(staged_video)
+        finally:
+            partial.unlink(missing_ok=True)
     outputs = workspace / "outputs"
-    environment = {**os.environ, "LECTURE_WORKSPACE": str(workspace), "MPLBACKEND": "Agg"}
+    environment = {
+        **os.environ, "LECTURE_WORKSPACE": str(workspace), "MPLBACKEND": "Agg",
+        "PYTHONPATH": os.pathsep.join(filter(None, (str(PROJECT_ROOT), os.getenv("PYTHONPATH")))),
+    }
     print(f"Run folder: {workspace}", flush=True)
 
     def run_stage(label, script, expected=None, *, ocr=False):
@@ -68,8 +78,12 @@ def run_pipeline(video, ocr_python=DEFAULT_OCR_PYTHON, *, workspace=None, on_sta
             run_stage("Recognizing equations", "predict_batch.py", ocr=True)
         except RuntimeError as error:
             print(f"Warning: {error} Continuing with available lecture evidence.", flush=True)
+            if on_warning is not None:
+                on_warning("Equation OCR could not finish. Processing continued with available evidence.")
     else:
         print("No math crops found. Continuing with available lecture evidence.", flush=True)
+        if on_warning is not None:
+            on_warning("No equation regions were detected. Equation OCR was skipped.")
 
     run_stage("Aligning speech and visuals", "src/fusion/align_multimodal.py",
               outputs / "fusion" / "lecture.json")
