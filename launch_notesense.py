@@ -38,14 +38,15 @@ def fingerprint(paths):
     return digest.hexdigest()
 
 
-def stamp_matches(name, value):
-    path = STATE / name
-    return path.is_file() and path.read_text(encoding="utf-8") == value
+def stamp_matches(path, value):
+    try:
+        return path.read_text(encoding="utf-8") == value
+    except (FileNotFoundError, UnicodeError):
+        return False
 
 
-def write_stamp(name, value):
-    STATE.mkdir(parents=True, exist_ok=True)
-    (STATE / name).write_text(value, encoding="utf-8")
+def write_stamp(path, value):
+    path.write_text(value, encoding="utf-8")
 
 
 def setup_python():
@@ -56,10 +57,24 @@ def setup_python():
         print("Creating the local Python environment…", flush=True)
         venv.EnvBuilder(with_pip=True).create(ENVIRONMENT)
     version = fingerprint([REQUIREMENTS]) + str(PYTHON)
-    if not stamp_matches("python", version) or not installed_python_packages():
+    stamp = ENVIRONMENT / ".notesense-requirements"
+    installed = installed_python_packages()
+    if installed and stamp_matches(stamp, version):
+        return
+    if not installed or not python_requirements_satisfied():
         print("Installing Python packages…", flush=True)
-        run([str(PYTHON), "-m", "pip", "install", "--no-compile", "-r", str(REQUIREMENTS)])
-        write_stamp("python", version)
+        run([str(PYTHON), "-m", "pip", "install", "--disable-pip-version-check", "--no-compile", "-r", str(REQUIREMENTS)])
+        if not installed_python_packages():
+            raise RuntimeError("Python packages were installed, but NoteSense could not import them.")
+    write_stamp(stamp, version)
+
+
+def python_requirements_satisfied():
+    return subprocess.run(
+        [str(PYTHON), "-m", "pip", "install", "--dry-run", "--no-index",
+         "--disable-pip-version-check", "-r", str(REQUIREMENTS)],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0
 
 
 def installed_python_packages():
@@ -75,19 +90,44 @@ def setup_frontend():
         *[path for folder in ("src", "public") for path in (FRONTEND / folder).rglob("*") if path.is_file()],
     ]
     version = fingerprint(inputs)
-    if (FRONTEND / "dist" / "index.html").is_file() and stamp_matches("frontend", version):
-        return
+    dist = FRONTEND / "dist"
+    build_stamp = dist / ".notesense-build"
+    if (dist / "index.html").is_file():
+        if stamp_matches(build_stamp, version):
+            return
+        if stamp_matches(STATE / "frontend", version):
+            write_stamp(build_stamp, version)
+            return
     npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
     if not npm:
         raise RuntimeError("Install Node.js from https://nodejs.org/ and run the launcher again.")
-    lock_version = fingerprint([LOCK, FRONTEND / "package.json"])
-    if not stamp_matches("npm", lock_version) or not (FRONTEND / "node_modules" / "vite").is_dir():
+    modules = FRONTEND / "node_modules"
+    if not npm_lock_matches(modules):
         print("Installing browser app packages…", flush=True)
-        run([npm, "ci", "--no-audit", "--no-fund"], cwd=FRONTEND)
-        write_stamp("npm", lock_version)
+        run([npm, "ci", "--prefer-offline", "--no-audit", "--no-fund"], cwd=FRONTEND)
     print("Building the browser app…", flush=True)
     run([npm, "run", "build", "--", "--configLoader", "runner"], cwd=FRONTEND)
-    write_stamp("frontend", version)
+    write_stamp(build_stamp, version)
+
+
+def npm_lock_matches(modules):
+    try:
+        expected = json.loads(LOCK.read_text(encoding="utf-8"))["packages"]
+        installed = json.loads((modules / ".package-lock.json").read_text(encoding="utf-8"))["packages"]
+        manifest = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError, KeyError):
+        return False
+    for key in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+        if manifest.get(key, {}) != expected.get("", {}).get(key, {}):
+            return False
+    return all(
+        name in expected and all(package.get(key) == expected[name].get(key) for key in ("version", "integrity"))
+        and (FRONTEND / name / "package.json").is_file()
+        for name, package in installed.items()
+    ) and all(
+        name in installed or package.get("optional")
+        for name, package in expected.items() if name
+    )
 
 
 def configure_key():

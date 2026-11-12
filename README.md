@@ -6,6 +6,8 @@ Generate study notes from a local lecture video by pairing timestamped speech wi
 
 On Windows, double-click **Launch NoteSense.cmd** in the project folder. Install Python 3.13 and Node.js first on a new PC. The first launch needs internet access to install the project packages and build the frontend. It offers to save a Gemini API key for generation features. Keep the launcher window open while using the site and press **Ctrl+C** to stop the server.
 
+Later launches reuse the Python and browser packages already installed for the project. A frontend source edit triggers a rebuild. Package installation is only needed when the installed packages are missing or no longer match the dependency files. Clearing `outputs` does not reset the launcher's dependency checks.
+
 To move NoteSense to another Windows PC, copy the project source with its launcher and dependency files. Let the launcher rebuild `.venv`, `frontend/node_modules`, and `frontend/dist` locally. Set a Gemini key on the new machine and keep `.env` private. To move your saved library as well, copy `outputs/jobs`, which includes the lecture files and SQLite database. Full equation OCR requires the optional UniMERNet setup below. Audio lessons use the Windows speech engine.
 
 For a manual launch:
